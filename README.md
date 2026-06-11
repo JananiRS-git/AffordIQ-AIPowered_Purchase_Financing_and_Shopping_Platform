@@ -1,25 +1,201 @@
-# AffordIQ
+# AffordIQ: AI-Powered Purchase Financing and Smart Shopping Platform
 
-AffordIQ is an AI-powered purchase intelligence platform that combines product search, EMI planning, affordability analysis, price forecasting, and bank-manager review workflows.
+## Overview
 
-## Stack
+AffordIQ is an AI-powered purchase intelligence platform that helps users discover products at the best available price, evaluate affordability, and access suitable financing options when needed. The platform combines smart product discovery, EMI planning, affordability analysis, AI-based eligibility assessment, and bank-manager review workflows into a unified experience.
 
-- Next.js 15 App Router
-- TypeScript
-- PostgreSQL via Prisma
-- Responsive glassmorphism UI
+## Problem Statement
 
-## Structure
+Consumers often spend significant time comparing prices across multiple shopping platforms and may struggle to determine whether a purchase is financially affordable. Traditional financing processes are fragmented, requiring users to switch between shopping websites, loan providers, and verification systems.
 
-- `app` - routes, layouts, and API handlers
-- `components` - reusable UI blocks
-- `lib` - scoring logic and demo data
-- `prisma/schema.prisma` - database schema
-- `docs/architecture.md` - architecture, route map, schema, roadmap
+AffordIQ addresses this problem by integrating product search, financing recommendations, eligibility analysis, and loan workflow management into a single platform.
+
+---
+
+## Key Features
+
+### User Features
+
+* User Registration and Login
+* Product Search and Discovery
+* Product Price Comparison
+* Product Details and Specifications
+* EMI Planning and Calculation
+* Affordability Analysis
+* AI-Based Financing Eligibility Assessment
+* Document Upload and Verification
+* Application Tracking
+* Real-Time Notifications
+
+### Manager Features
+
+* Secure Manager Login
+* Application Review Dashboard
+* Document Verification
+* Verification Scheduling
+* Approval and Rejection Management
+* Notification Management
+* Application Analytics
+
+---
+
+## AI Components
+
+### Affordability Analysis
+
+Evaluates whether a product is financially suitable based on income, expenses, and liabilities.
+
+### Financing Recommendation Engine
+
+Recommends:
+
+* EMI Financing
+* Consumer Durable Loans
+* Personal Loans
+
+based on product price and user profile.
+
+### Eligibility Prediction
+
+Uses machine learning models to estimate financing approval probability.
+
+### Price Forecasting
+
+Predicts potential future price changes to help users decide the best time to purchase.
+
+---
+
+## Technology Stack
+
+### Frontend
+
+* Next.js 15 App Router
+* TypeScript
+* Responsive UI
+* Glassmorphism Design
+
+### Backend
+
+* Next.js API Routes
+* Prisma ORM
+
+### Database
+
+* PostgreSQL
+
+### AI & Analytics
+
+* Python
+* Scikit-Learn
+* Forecasting Models
+
+---
+
+## Project Structure
+
+```text
+app/
+components/
+lib/
+prisma/
+docs/
+README.md
+```
+
+### Directory Description
+
+* app → Routes, layouts, pages, and API handlers
+* components → Reusable UI components
+* lib → Business logic and utilities
+* prisma → Database schema and migrations
+* docs → Architecture and design documents
+
+---
+
+## Workflow
+
+User Login
+↓
+Search Product
+↓
+Compare Prices
+↓
+View Product Details
+↓
+Buy Now OR Apply for Financing
+↓
+Eligibility Analysis
+↓
+Document Submission
+↓
+Manager Review
+↓
+Verification Scheduling
+↓
+Approval or Rejection
+↓
+User Notification
+
+---
 
 ## Local Development
 
-1. Install dependencies with `npm install`.
-2. Copy `.env.example` to `.env` and set `DATABASE_URL`.
-3. Run `npx prisma generate`.
-4. Start the app with `npm run dev`.
+### Install Dependencies
+
+```bash
+npm install
+```
+
+### Configure Environment Variables
+
+```bash
+cp .env.example .env
+```
+
+Update:
+
+```env
+DATABASE_URL=
+```
+
+### Generate Prisma Client
+
+```bash
+npx prisma generate
+```
+
+### Run Development Server
+
+```bash
+npm run dev
+```
+
+---
+
+## Future Enhancements
+
+* Real-Time E-Commerce Integration
+* OCR-Based Document Verification
+* Fraud Detection
+* Personalized Product Recommendations
+* Mobile Application
+* Multi-Bank Financing Integration
+* AI Chat Assistant
+
+---
+
+## Documentation
+
+Detailed architecture, route mapping, database schema, and roadmap are available in:
+
+```text
+docs/architecture.md
+```
+
+---
+
+## Author
+
+Janani RS
+
+Final Year B.Tech – Artificial Intelligence & Data Science
