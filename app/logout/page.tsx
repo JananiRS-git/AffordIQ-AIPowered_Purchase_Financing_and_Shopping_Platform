@@ -1,0 +1,16 @@
+"use client";
+
+import { useEffect } from "react";
+import { useRouter } from "next/navigation";
+
+export default function LogoutPage() {
+  const router = useRouter();
+
+  useEffect(() => {
+    window.localStorage.removeItem("affordiq-session-name");
+    window.localStorage.removeItem("affordiq-session-role");
+    router.replace("/login");
+  }, [router]);
+
+  return null;
+}

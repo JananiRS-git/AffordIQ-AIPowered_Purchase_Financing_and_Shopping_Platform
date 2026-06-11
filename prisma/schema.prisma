@@ -1,0 +1,263 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum EmploymentType {
+  SALARIED
+  SELF_EMPLOYED
+  BUSINESS
+  STUDENT
+}
+
+enum ApplicationStatus {
+  DRAFT
+  SUBMITTED
+  UNDER_REVIEW
+  APPROVED
+  REJECTED
+  NEEDS_INFO
+}
+
+enum ReviewDecision {
+  APPROVE
+  REJECT
+  REQUEST_DOCUMENTS
+  ESCALATE
+}
+
+enum RiskBand {
+  LOW
+  MODERATE
+  HIGH
+}
+
+enum PriceTrendDirection {
+  UP
+  DOWN
+  STABLE
+}
+
+model User {
+  id             String              @id @default(cuid())
+  email          String              @unique
+  passwordHash   String?
+  role           String              @default("CUSTOMER")
+  createdAt      DateTime            @default(now())
+  updatedAt      DateTime            @updatedAt
+  profile        Profile?
+  applications   LoanApplication[]
+  searchSessions  SearchSession[]
+  managerReviews  ManagerReview[]
+  auditLogs       AuditLog[]
+  affordabilitySnapshots AffordabilitySnapshot[]
+  buyNowRecommendations  BuyNowRecommendation[]
+}
+
+model Profile {
+  id                String          @id @default(cuid())
+  userId            String          @unique
+  fullName          String
+  phone             String?
+  city              String?
+  employmentType    EmploymentType  @default(SALARIED)
+  monthlyIncome     Decimal         @db.Decimal(12, 2)
+  monthlyExpenses   Decimal         @db.Decimal(12, 2) @default(0)
+  creditScore       Int             @default(700)
+  dependents        Int             @default(0)
+  activeLoans       Int             @default(0)
+  user              User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  affordability     AffordabilitySnapshot[]
+  updatedAt         DateTime        @updatedAt
+  createdAt         DateTime        @default(now())
+}
+
+model Marketplace {
+  id         String        @id @default(cuid())
+  name       String        @unique
+  slug       String        @unique
+  logoUrl    String?
+  baseUrl    String?
+  createdAt  DateTime      @default(now())
+  updatedAt  DateTime      @updatedAt
+  offers     ProductOffer[]
+}
+
+model Product {
+  id            String              @id @default(cuid())
+  name          String
+  slug          String              @unique
+  category      String
+  brand         String
+  model         String?
+  description   String?
+  imageUrl      String?
+  minPrice      Decimal             @db.Decimal(12, 2)
+  avgRating     Decimal?            @db.Decimal(3, 2)
+  reviewCount   Int                 @default(0)
+  createdAt     DateTime            @default(now())
+  updatedAt     DateTime            @updatedAt
+  offers        ProductOffer[]
+  searches      SearchSession[]
+  forecasts     ForecastSnapshot[]
+  recommendations BuyNowRecommendation[]
+  applications  LoanApplication[]
+}
+
+model ProductOffer {
+  id             String      @id @default(cuid())
+  productId      String
+  marketplaceId  String
+  title          String
+  url            String?
+  price          Decimal     @db.Decimal(12, 2)
+  rating         Decimal?    @db.Decimal(3, 2)
+  reviewCount    Int         @default(0)
+  isBestPrice    Boolean     @default(false)
+  inStock        Boolean     @default(true)
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+  product        Product     @relation(fields: [productId], references: [id], onDelete: Cascade)
+  marketplace    Marketplace @relation(fields: [marketplaceId], references: [id], onDelete: Cascade)
+
+  @@index([productId, marketplaceId])
+}
+
+model SearchSession {
+  id            String       @id @default(cuid())
+  userId        String?
+  productId     String?
+  query         String
+  resultCount   Int          @default(0)
+  sourceCount   Int          @default(0)
+  clickedOffer  String?
+  createdAt     DateTime     @default(now())
+  user          User?        @relation(fields: [userId], references: [id], onDelete: SetNull)
+  product       Product?     @relation(fields: [productId], references: [id], onDelete: SetNull)
+
+  @@index([query])
+  @@index([createdAt])
+}
+
+model LoanApplication {
+  id               String            @id @default(cuid())
+  userId           String?
+  productId        String?
+  applicantName    String
+  phone            String?
+  email            String?
+  employmentType   EmploymentType
+  monthlyIncome    Decimal           @db.Decimal(12, 2)
+  monthlyExpenses  Decimal           @db.Decimal(12, 2)
+  loanAmount       Decimal           @db.Decimal(12, 2)
+  tenureMonths     Int
+  interestRate     Decimal           @db.Decimal(5, 2)
+  emiAmount        Decimal           @db.Decimal(12, 2)
+  loanProbability  Int
+  buyNowScore      Int
+  affordabilityScore Int
+  riskBand         RiskBand
+  status           ApplicationStatus @default(DRAFT)
+  submittedAt      DateTime?
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+  user             User?             @relation(fields: [userId], references: [id], onDelete: SetNull)
+  product          Product?          @relation(fields: [productId], references: [id], onDelete: SetNull)
+  documents        LoanDocument[]
+  reviews          ManagerReview[]
+  affordability    AffordabilitySnapshot[]
+
+  @@index([status])
+}
+
+model LoanDocument {
+  id              String          @id @default(cuid())
+  applicationId   String
+  documentType    String
+  fileName        String
+  fileUrl         String?
+  fileSizeBytes   Int?
+  verified        Boolean         @default(false)
+  uploadedAt      DateTime        @default(now())
+  application     LoanApplication @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+}
+
+model AffordabilitySnapshot {
+  id               String          @id @default(cuid())
+  userId           String?
+  profileId        String?
+  applicationId    String?
+  score            Int
+  riskBand         RiskBand
+  emiBurdenPct     Decimal         @db.Decimal(5, 2)
+  debtToIncome     Decimal         @db.Decimal(5, 2)
+  incomeStability  Decimal         @db.Decimal(5, 2)
+  explanation      Json?
+  createdAt        DateTime        @default(now())
+  user             User?           @relation(fields: [userId], references: [id], onDelete: SetNull)
+  profile          Profile?        @relation(fields: [profileId], references: [id], onDelete: SetNull)
+  application      LoanApplication? @relation(fields: [applicationId], references: [id], onDelete: SetNull)
+
+  @@index([score])
+}
+
+model ForecastSnapshot {
+  id               String              @id @default(cuid())
+  productId        String
+  horizonDays      Int
+  currentPrice     Decimal             @db.Decimal(12, 2)
+  forecastPrice    Decimal             @db.Decimal(12, 2)
+  deltaAmount      Decimal             @db.Decimal(12, 2)
+  direction        PriceTrendDirection
+  confidence       Decimal             @db.Decimal(5, 2)
+  chartData        Json
+  createdAt        DateTime            @default(now())
+  product          Product             @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@index([productId, horizonDays])
+}
+
+model BuyNowRecommendation {
+  id               String          @id @default(cuid())
+  userId           String?
+  productId        String
+  score            Int
+  verdict          String
+  reasons          Json
+  currentPrice     Decimal         @db.Decimal(12, 2)
+  targetWaitPrice  Decimal?        @db.Decimal(12, 2)
+  createdAt        DateTime        @default(now())
+  user             User?           @relation(fields: [userId], references: [id], onDelete: SetNull)
+  product          Product         @relation(fields: [productId], references: [id], onDelete: Cascade)
+}
+
+model ManagerReview {
+  id               String           @id @default(cuid())
+  applicationId    String
+  reviewerId       String?
+  decision         ReviewDecision
+  notes            String?
+  reviewedAt       DateTime         @default(now())
+  application      LoanApplication  @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  reviewer         User?            @relation(fields: [reviewerId], references: [id], onDelete: SetNull)
+
+  @@index([decision])
+}
+
+model AuditLog {
+  id               String     @id @default(cuid())
+  userId           String?
+  action           String
+  entityType       String?
+  entityId         String?
+  metadata         Json?
+  createdAt        DateTime   @default(now())
+  user             User?      @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([action])
+  @@index([createdAt])
+}
